@@ -14,3 +14,12 @@ When this assessment began, 3 of the 106 tests failed because they had not follo
 
 ## Next steps toward TRL 5
 Plant data (one year of one-second or aggregated data for one olefin or PTA unit), a model trained and registered on them with a temporal hold-out, and a measurement of the advisory acceptance rate with operators.
+
+## Update 2026-11-04: verification on the simulator (`research/ems_eval/run.py`)
+
+- Scope 1 and 2 accounting (`app/services/carbon.py`) agrees with hand arithmetic to 0.005 kg CO2 (rounding) over 3600 simulated seconds for each plant.
+- **Finding to fix:** the carbon intensity in the prediction result, the what-if result, stored readings and the optimiser comes from `app/services/physics.py::carbon_emission_intensity` (fixed coefficients, clipped to 20-80 kg CO2/t). The dashboard and reports use `compute_scopes` with the configured emission factors. For the same readings the two differ by a factor of 52-96 (about 2150 against 30 kg CO2/t for the olefin unit). In the physics-fallback prediction the total carbon and the carbon intensity in one response disagree by that factor. Not changed here; it needs a decision on which definition is correct and a test that the paths agree.
+- ELM hold-out MAPE 0.121% (linear regression 0.120%, training mean 7.196%): the simulator's targets are a near-linear formula of the inputs, so this is not evidence of forecast accuracy (NFR-PER-02 needs plant data).
+- Trusted mode refuses training without plant data. Prediction call: p50 0.156 ms, p95 0.406 ms (maximum 7.8 ms over 500 calls) (NFR-PER-01 < 3 s, excludes network and database).
+- LSTM was not run (no `torch` in the environment); Kafka, the time-series database and OPC UA were not run.
+- Manuscript: `docs/ARTICLE.md`, `docs/article/`.

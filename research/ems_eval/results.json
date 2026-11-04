@@ -1,0 +1,39 @@
+{
+  "note": "synthetic simulator data only",
+  "A_carbon": [
+    {
+      "plant": "olefin",
+      "factors_version": "ipcc-placeholder-2026.1",
+      "n": 3600,
+      "max_abs_diff_vs_hand_kgco2": 0.005,
+      "accounting_intensity_kgco2_per_t_mean": 2147.5,
+      "ml_path_intensity_kgco2_per_t_mean": 29.8,
+      "ratio_accounting_over_ml_min": 54.4,
+      "ratio_accounting_over_ml_max": 96.4
+    },
+    {
+      "plant": "pta",
+      "factors_version": "ipcc-placeholder-2026.1",
+      "n": 3600,
+      "max_abs_diff_vs_hand_kgco2": 0.005,
+      "accounting_intensity_kgco2_per_t_mean": 2351.1,
+      "ml_path_intensity_kgco2_per_t_mean": 33.4,
+      "ratio_accounting_over_ml_min": 52.0,
+      "ratio_accounting_over_ml_max": 90.0
+    }
+  ],
+  "B_forecast_temporal_holdout": {
+    "train": 1600,
+    "test": 400,
+    "elm_mape_pct": 0.121,
+    "mean_baseline_mape_pct": 7.196,
+    "linear_baseline_mape_pct": 0.12
+  },
+  "C_trusted_gate": "refused: Trusted mode requires a DB session with plant readings; synthetic disabled",
+  "D_latency_ms": {
+    "n": 500,
+    "p50": 0.156,
+    "p95": 0.406,
+    "max": 7.792
+  }
+}

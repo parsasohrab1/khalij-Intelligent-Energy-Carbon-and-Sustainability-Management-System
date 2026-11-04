@@ -73,3 +73,5 @@ TOTP secret (dev): `JBSWY3DPEHPK3PXP`
 | `make e11-checklist` | Enterprise Ops cutover |
 | `make backup` / `make restore-dry-run` | DR drill helpers |
 | `make test` | Pytest suite |
+
+- [Manuscript](docs/ARTICLE.md) and [simulator verification](research/ems_eval/run.py)
