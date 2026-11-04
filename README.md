@@ -2,7 +2,7 @@
 
 Intelligent Energy, Carbon & Sustainability Management System for olefin and PTA petrochemical units.
 
-Live operator console: **[/dashboard](http://localhost:8000/dashboard)** · API docs: **/docs** · SRS: [`docs/SRS.md`](docs/SRS.md) · Ops: [`docs/RUNBOOK.md`](docs/RUNBOOK.md)
+Live operator console: **[/dashboard](http://localhost:8000/dashboard)** · API docs: **/docs** · SRS: [`docs/SRS.md`](docs/SRS.md) · BRS: [`docs/BRS.md`](docs/BRS.md) · TRL: [`docs/TRL.md`](docs/TRL.md) · Ops: [`docs/RUNBOOK.md`](docs/RUNBOOK.md)
 
 ## What you get
 
@@ -73,3 +73,5 @@ TOTP secret (dev): `JBSWY3DPEHPK3PXP`
 | `make e11-checklist` | Enterprise Ops cutover |
 | `make backup` / `make restore-dry-run` | DR drill helpers |
 | `make test` | Pytest suite |
+
+- [Manuscript](docs/ARTICLE.md) and [simulator verification](research/ems_eval/run.py)
