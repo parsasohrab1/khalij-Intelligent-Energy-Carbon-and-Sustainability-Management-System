@@ -1,0 +1,59 @@
+{
+  "pack_slug": "ccus",
+  "prior_decision": "JCLEPRO-D-26-42982",
+  "target_journal": "Applied Energy",
+  "mutex_note": "Empirical public-data evaluation; distinct from live design-study JCLEPRO-D-26-42794 and from khorasan-sem steel energy (different UCI dataset and claim).",
+  "dataset": {
+    "name": "UCI Gas Turbine CO and NOx Emission Data Set (2013\u20132015 years)",
+    "canonical_url": "https://archive.ics.uci.edu/dataset/551/gas+turbine+co+and+nox+emission+data+set",
+    "download_url": "https://archive.ics.uci.edu/static/public/551/gas+turbine+co+and+nox+emission+data+set.zip",
+    "licence": "CC BY 4.0",
+    "accessed": "2026-12-17",
+    "rows_raw": 21694,
+    "supervised_rows": 21682,
+    "horizon_index_steps": 12,
+    "targets": [
+      "turbine energy yield (TEY)",
+      "CO2 proxy from CO (kg, illustrative)"
+    ]
+  },
+  "holdout": {
+    "temporal": true,
+    "train_rows": 6000,
+    "test_rows": 4337,
+    "models": [
+      {
+        "name": "persistence (last observed target)",
+        "energy_yield_mw": 13.316946568154025,
+        "co2_proxy_kg": 35.63543701435256,
+        "mean_mape_pct": 24.476191791253292
+      },
+      {
+        "name": "ridge on ambient and turbine sensors",
+        "energy_yield_mw": 9.617960961486613,
+        "co2_proxy_kg": 53.92551737291811,
+        "mean_mape_pct": 31.771739167202362
+      },
+      {
+        "name": "VSG augmentation + ELM (iEMS FR-ML-01/02)",
+        "energy_yield_mw": 9.6711910146109,
+        "co2_proxy_kg": 72.91657250500731,
+        "mean_mape_pct": 41.2938817598091
+      }
+    ],
+    "bootstrap_mean_mape_pct": {
+      "point": 9.6711910146109,
+      "p05": 8.891942332024213,
+      "p95": 10.254806004612618,
+      "resamples": 200
+    },
+    "primary_metric": "energy_yield_mw",
+    "measured_significance": {
+      "persistence_energy_mape_pct": 13.316946568154025,
+      "vsg_elm_energy_mape_pct": 9.6711910146109,
+      "absolute_reduction_pct_points": 3.6457555535431254
+    }
+  },
+  "reproduce_command": "python3 scripts/run_public_eval.py",
+  "generated_at_utc": "2026-12-17T12:18:55.589977+00:00"
+}
