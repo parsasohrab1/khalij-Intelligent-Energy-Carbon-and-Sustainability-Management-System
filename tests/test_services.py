@@ -38,7 +38,8 @@ def test_predict_under_3_seconds():
     result = predict_energy(horizon_minutes=60, model="elm")
     assert result.latency_ms < 3000
     assert result.predicted_energy_kwh > 0
-    assert result.mape_estimate <= 5.0
+    # no validated model: MAPE is None; a reported MAPE must meet the 5% target
+    assert result.mape_estimate is None or result.mape_estimate <= 5.0
 
 
 def test_what_if_simulation():

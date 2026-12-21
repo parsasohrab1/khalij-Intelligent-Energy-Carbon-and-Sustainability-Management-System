@@ -72,9 +72,14 @@ def download_frame() -> pd.DataFrame:
     return frame
 
 
-def build_supervised(frame: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray, pd.DataFrame]:
+def build_supervised(
+    frame: pd.DataFrame,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, pd.DataFrame]:
     """Rows t predict energy yield at t+HORIZON and CO2 proxy at same horizon."""
-    work = frame.sort_values("ID", kind="mergesort").reset_index(drop=True) if "ID" in frame.columns else frame.copy()
+    if "ID" in frame.columns:
+        work = frame.sort_values("ID", kind="mergesort").reset_index(drop=True)
+    else:
+        work = frame.copy()
     work = work.dropna(subset=FEATURES + [TARGET_ENERGY]).reset_index(drop=True)
     work["co2_proxy_kg"] = work["CO"].astype(float).clip(lower=0) * CO_TO_CO2_KG_PER_KG
     target_cols = [TARGET_ENERGY, "co2_proxy_kg"]

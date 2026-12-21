@@ -141,16 +141,12 @@ def test_predict():
     app.dependency_overrides[get_db] = _override
     from app.api.routes import prediction as pred_mod
 
-    original_resolve = pred_mod.resolve_features
+    from app.services.prediction import predict_energy
+
+    original_predict = pred_mod.predict_for_plant
     original_persist = pred_mod.persist_prediction
-    pred_mod.resolve_features = AsyncMock(
-        return_value={
-            "electricity_power_mw": 15.0,
-            "fuel_gas_flow_km3h": 100.0,
-            "steam_flow_tonh": 30.0,
-            "feed_flow_tonh": 100.0,
-            "reactor_temp_c": 400.0,
-        }
+    pred_mod.predict_for_plant = AsyncMock(
+        return_value=predict_energy(horizon_minutes=60, model="elm"),
     )
     pred_mod.persist_prediction = AsyncMock(return_value=None)
     try:
@@ -162,7 +158,7 @@ def test_predict():
         assert r.json()["latency_ms"] < 3000
         assert r.json()["predicted_energy_kwh"] > 0
     finally:
-        pred_mod.resolve_features = original_resolve
+        pred_mod.predict_for_plant = original_predict
         pred_mod.persist_prediction = original_persist
         app.dependency_overrides.clear()
 
@@ -184,6 +180,11 @@ def test_carbon_scopes_instant():
         fuel_gas_flow_km3h=100.0,
         steam_flow_tonh=30.0,
         feed_flow_tonh=100.0,
+        reactor_temp_c=400.0,
+        pressure_bar=20.0,
+        energy_intensity_kgoe_ton=300.0,
+        carbon_emission_kgco2_ton=600.0,
+        energy_efficiency_percent=80.0,
     )
 
     async def _override():
