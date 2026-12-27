@@ -1,7 +1,7 @@
 # Khalij iEMS — public industrial data validation results
 
 **Execution date:** 2026-12-27  
-**Execution host:** connected Windows workstation; Python 3.10.1; pandas 2.2.3; NumPy 2.1.1; scikit-learn 1.5.2.
+**Execution host:** connected Windows workstation; Python 3.10.1; pandas 2.2.3; NumPy 2.1.1; scikit-learn 1.5.2; LightGBM 4.1.0; XGBoost 2.0.2.
 
 ## 1. Acquisition completed
 

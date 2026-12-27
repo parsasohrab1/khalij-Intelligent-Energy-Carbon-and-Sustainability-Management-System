@@ -11,7 +11,7 @@ The repository contains a FastAPI application, TimescaleDB/Redis/Kafka paths, OP
 This is meaningful software integration evidence, but **not proof of TRL 5**. The README documents demo feeder, default development credentials and memory fallback. The SRS contains an illustrative synthetic-data generator. These must remain labelled demo/synthetic and must not be presented as plant validation.
 
 ## Public real-data validation
-A reproducible benchmark is provided in research/uci_steel_validation/. It fetches the UCI steel electricity dataset (35,040 records, 15-minute cadence) and evaluates short-horizon forecasts with chronological splits and baselines. This validates only a generic electricity-forecasting component. It does not validate petrochemical process variables or prove carbon savings. The UCI CO2 field is excluded because its listed unit is ppm.
+A reproducible four-model benchmark is provided in research/uci_steel_public_validation/. It evaluates the downloaded UCI steel electricity dataset (35,040 records, 15-minute cadence) with lag/rolling features, chronological splits, seasonal baselines and a day-block bootstrap. The additional Zenodo petrochemical and refinery inventories support cross-sectional PTA/PX carbon-intensity comparisons and exploratory refinery clustering. These public datasets validate only generic electricity forecasting and external carbon benchmarks; they do not validate olefin/PTA dynamics or prove carbon savings. The UCI CO2 field is excluded because its listed unit is ppm.
 
 ## TRL-5 exit evidence
 | Area | Required artifact/test | Status |
