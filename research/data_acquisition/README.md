@@ -12,18 +12,18 @@ This acquisition track downloads public, provenance-preserving datasets and prof
 
 ```bash
 pip install -r research/data_acquisition/requirements.txt
-pip install -r research/uci_steel_validation/requirements.txt
+pip install -r research/uci_steel_public_validation/requirements.txt
 python research/data_acquisition/download_public_datasets.py --output-dir data/external
 python research/data_acquisition/audit_industrial_inventories.py
 python research/data_acquisition/run_inventory_models.py
-python research/uci_steel_validation/run_benchmark.py --output-dir reports/public_validation/uci_steel
+python research/uci_steel_public_validation/run_benchmark.py
 ```
 
 The downloader stores raw files under `data/external/`, creates `DATA_MANIFEST.json` with provenance and SHA-256/MD5 hashes, and verifies Zenodo MD5 checksums. If the Zenodo metadata API is blocked or rate-limited (as can happen on hosted CI runners), it falls back to the record's direct file URLs. Do not commit raw binaries to Git; GitHub Actions stores them as run artifacts.
 
 ## Analysis outputs
 
-- `reports/public_validation/uci_steel/`: test metrics and run metadata.
+- `reports/public_validation/uci_steel_advanced/`: model metrics, test predictions, bootstrap interval, carbon scenario and figures.
 - `reports/public_validation/inventory_audit/`: 47-sheet/table audit, PTA/PX distributions, refinery K-means assignments and cluster summaries.
 - `docs/PUBLIC_DATA_VALIDATION_RESULTS_2026-12-27.md`: latest executed results and limitations.
 

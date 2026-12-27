@@ -21,17 +21,19 @@ This placement was additive; existing local `main` changes were not overwritten.
 
 ## 2. UCI electricity forecasting — executed
 
-The downloaded CSV was used directly. The original UCI package endpoint omits the date field from its structured feature table, so the benchmark loader was corrected to read the official downloaded CSV and parse its date column. The run validated exactly 35,040 unique, strictly 15-minute observations.
+The benchmark reads the official downloaded CSV (the UCI structured feature endpoint omits the date field), validates 35,040 unique strictly 15-minute observations, and builds lag/rolling-statistic features using only information available at forecast origin. Known-in-advance calendar features are used for the target timestamp.
 
-Evaluation: chronological target-time split (70% train / 15% validation / 15% test), model selection by validation MAE, refit on train+validation, one held-out test evaluation. Candidate models: Ridge and HistGradientBoostingRegressor. Baselines: persistence, daily seasonal and weekly seasonal.
+Evaluation: chronological target-time split (70% train / 15% validation / 15% test), four candidate learners (Ridge, HistGradientBoosting, LightGBM, XGBoost), model selection by validation MAE, refit on train+validation, and one held-out test evaluation. Baselines: persistence, daily seasonal and weekly seasonal.
 
 | Horizon | Selected model | Test MAE (kWh) | Test RMSE (kWh) | sMAPE | R² | MASE |
 |---|---|---:|---:|---:|---:|---:|
-| 15 min | HistGradientBoosting | 4.765 | 9.479 | 18.75% | 0.908 | 0.722 |
-| 1 hour | HistGradientBoosting | 8.389 | 14.742 | 39.44% | 0.776 | 1.270 |
-| 24 hours | HistGradientBoosting | 13.512 | 21.659 | 59.93% | 0.518 | 2.041 |
+| 15 min | HistGradientBoosting | 3.921 | 8.042 | 14.35% | 0.933 | 0.595 |
+| 1 hour | LightGBM | 7.677 | 13.310 | 32.81% | 0.818 | 1.165 |
+| 24 hours | XGBoost | 17.103 | 24.191 | 78.23% | 0.398 | 2.609 |
 
-**Baseline interpretation:** at 15 minutes the model beats persistence on MAE/RMSE/R² but not sMAPE. At 1 hour it beats persistence on MAE/RMSE/R² but not sMAPE. At 24 hours it beats persistence but does not beat the weekly seasonal baseline on MAE/RMSE. Therefore the model is promising for short horizons but is not uniformly superior across metrics/horizons. Keep model selection horizon-specific and report all metrics.
+**Baseline interpretation:** at 15 minutes and 1 hour the selected models beat persistence on MAE/RMSE/sMAPE/R². At 24 hours, XGBoost improves RMSE slightly over the weekly baseline but has higher MAE and much higher sMAPE than both persistence and weekly seasonality; no 24-hour model-driven actions are recommended. A 500-replicate moving-block bootstrap (96 observations/day) for the selected 1-hour LightGBM model's MAE difference versus persistence gives -3.952 kWh with a 95% interval [-5.304, -2.719], favouring the model.
+
+The 1-hour high-demand alert has F1 0.576 (precision 0.544, recall 0.613). An illustrative 5% efficiency-action assumption over forecast-flagged test intervals corresponds to 1,630.82 kWh and 826.83 kg CO2 using the 0.507 kg CO2/kWh annual-average Korean grid factor. These are scenario estimates, not measured interventions; the factor is not hourly or marginal.
 
 ## 3. Petrochemical PTA/PX carbon-intensity benchmark — executed
 
@@ -58,7 +60,7 @@ The audit profiled 11 downloaded CSV/XLSX files and 47 sheets/tables. Outputs in
 - `pta_px_carbon_intensity_benchmark.csv` and `pta_px_source_rows.csv`.
 - `refinery_carbon_profile_clusters.csv`, `refinery_cluster_medians.csv`, `refinery_cluster_selection.csv`.
 - `inventory_model_results.json`.
-- `uci_steel/test_metrics.csv` and `uci_steel/run_metadata.json`.
+- `uci_steel_advanced/test_metrics.csv`, `benchmark_summary.json`, `data_quality.json`, `bootstrap_ci_1h.json`, `test_predictions_1h.csv`, `TECHNICAL_RESULTS.md`, and generated figures.
 
 ## 6. Khalij product placement
 
@@ -77,4 +79,4 @@ This execution materially improves public-data validation and creates reproducib
 No measured energy or carbon savings are claimed. OPC-UA write/control remains outside this public-data experiment.
 
 ## 8. Software test note
-Python bytecode compilation for the research scripts passed, and the GitHub Actions workflow YAML parsed successfully. GitHub Actions run #3 (`Public industrial data acquisition and validation`) completed successfully on commit `945ede5`; it downloaded the datasets, ran the benchmark, audited the inventories, ran clustering and uploaded artifact `khalij-public-industrial-data-and-validation` (9.17 MB; retained until 2027-01-26). The separate general CI run #16 failed at repository-wide Ruff lint with 126 existing findings in `app`, `scripts` and `tests`; its test step was skipped. The full local application test suite completed with **103 passed and 3 failed**. The failures are in pre-existing application API/service tests (`test_predict`, `test_carbon_scopes_instant`, `test_predict_under_3_seconds`) and are outside the data-validation files changed here. The data acquisition, audit, clustering and forecasting scripts all executed successfully. The Zenodo direct-download fallback was also exercised with metadata API access deliberately bypassed; all selected files downloaded and passed MD5 verification. These application test failures should be fixed in a separate product-hardening change before claiming a clean full-suite release.
+Python bytecode compilation for the research scripts passed, and the GitHub Actions workflow YAML parsed successfully. GitHub Actions public-data run #3 completed successfully on commit `945ede5` for the earlier baseline benchmark; it downloaded the datasets, audited the inventories, ran clustering and uploaded artifact `khalij-public-industrial-data-and-validation` (9.17 MB; retained until 2027-01-26). The UCI model pipeline has since been upgraded to four learners with lag/rolling features and day-block bootstrap; this upgraded pipeline has been executed locally, and a fresh hosted run is pending after the next push. The separate general CI run #16 failed at repository-wide Ruff lint with 126 existing findings in `app`, `scripts` and `tests`; its test step was skipped. The full local application test suite completed with **103 passed and 3 failed**. The failures are in pre-existing application API/service tests (`test_predict`, `test_carbon_scopes_instant`, `test_predict_under_3_seconds`) and are outside the data-validation files changed here. The data acquisition, audit, clustering and forecasting scripts all executed successfully. The Zenodo direct-download fallback was also exercised with metadata API access deliberately bypassed; all selected files downloaded and passed MD5 verification. These application test failures should be fixed in a separate product-hardening change before claiming a clean full-suite release.
