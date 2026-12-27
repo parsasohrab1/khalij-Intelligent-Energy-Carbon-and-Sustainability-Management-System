@@ -5,7 +5,7 @@
 
 ## 1. Acquisition completed
 
-The acquisition script downloaded and extracted 12 selected source files (plus the UCI ZIP archive; 13 files total) into `data/external/`. The manifest records source DOI, license, byte size and SHA-256 for downloaded files. No selected Zenodo file was missing.
+The acquisition script downloaded 10 selected Zenodo files plus the UCI CSV and ZIP archive (12 dataset/archive files) into `data/external/`; the folder contains 13 files including the manifest. The manifest records source DOI, license, byte size, SHA-256 and Zenodo MD5 checksums. No selected Zenodo file was missing.
 
 | Dataset | Downloaded content | Intended placement |
 |---|---|---|
@@ -77,4 +77,4 @@ This execution materially improves public-data validation and creates reproducib
 No measured energy or carbon savings are claimed. OPC-UA write/control remains outside this public-data experiment.
 
 ## 8. Software test note
-Python bytecode compilation for the research scripts passed, and the GitHub Actions workflow YAML parsed successfully. The full existing application test suite completed with **103 passed and 3 failed**. The failures are in pre-existing application API/service tests (`test_predict`, `test_carbon_scopes_instant`, `test_predict_under_3_seconds`) and are outside the data-validation files changed here. The data acquisition, audit, clustering and forecasting scripts all executed successfully. These application test failures should be fixed in a separate product-hardening change before claiming a clean full-suite release.
+Python bytecode compilation for the research scripts passed, and the GitHub Actions workflow YAML parsed successfully. The full existing application test suite completed with **103 passed and 3 failed**. The failures are in pre-existing application API/service tests (`test_predict`, `test_carbon_scopes_instant`, `test_predict_under_3_seconds`) and are outside the data-validation files changed here. The data acquisition, audit, clustering and forecasting scripts all executed successfully. The Zenodo direct-download fallback was also exercised with metadata API access deliberately bypassed; all selected files downloaded and passed MD5 verification. These application test failures should be fixed in a separate product-hardening change before claiming a clean full-suite release.

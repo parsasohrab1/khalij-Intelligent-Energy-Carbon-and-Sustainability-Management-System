@@ -19,7 +19,7 @@ python research/data_acquisition/run_inventory_models.py
 python research/uci_steel_validation/run_benchmark.py --output-dir reports/public_validation/uci_steel
 ```
 
-The downloader stores raw files under `data/external/`, creates `DATA_MANIFEST.json` with provenance and hashes, and reports any missing selected files. Do not commit raw binaries to Git; GitHub Actions stores them as run artifacts.
+The downloader stores raw files under `data/external/`, creates `DATA_MANIFEST.json` with provenance and SHA-256/MD5 hashes, and verifies Zenodo MD5 checksums. If the Zenodo metadata API is blocked or rate-limited (as can happen on hosted CI runners), it falls back to the record's direct file URLs. Do not commit raw binaries to Git; GitHub Actions stores them as run artifacts.
 
 ## Analysis outputs
 
