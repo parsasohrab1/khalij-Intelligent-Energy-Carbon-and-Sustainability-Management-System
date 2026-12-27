@@ -54,8 +54,8 @@ def make_frame(raw: pd.DataFrame, h: int) -> pd.DataFrame:
     x["target_timestamp"] = tt
     x["y"] = raw[TARGET].shift(-h)
     x["baseline_persistence"] = raw[TARGET]
-    x["baseline_daily"] = raw[TARGET].shift(h-96) if h >= 96 else np.nan
-    x["baseline_weekly"] = raw[TARGET].shift(h-672) if h >= 672 else np.nan
+    x["baseline_daily"] = raw[TARGET].shift(96-h) if len(raw) > 96-h else np.nan
+    x["baseline_weekly"] = raw[TARGET].shift(672-h) if len(raw) > 672-h else np.nan
     return x.dropna(subset=["y"]).reset_index(drop=True)
 
 def score(y, p, train_y):
