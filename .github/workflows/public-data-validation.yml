@@ -1,0 +1,43 @@
+name: Public industrial data acquisition and validation
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "research/**"
+      - ".github/workflows/public-data-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  acquire-and-validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install acquisition and model dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r research/data_acquisition/requirements.txt
+          pip install -r research/uci_steel_public_validation/requirements.txt
+      - name: Download UCI and Zenodo real industrial datasets
+        run: python research/data_acquisition/download_public_datasets.py --output-dir data/external
+      - name: Run UCI chronological forecasting benchmark
+        run: python research/uci_steel_public_validation/run_benchmark.py
+      - name: Audit petrochemical and refinery inventory tables
+        run: python research/data_acquisition/audit_industrial_inventories.py
+      - name: Run refinery clustering and PTA/PX carbon benchmark
+        run: python research/data_acquisition/run_inventory_models.py
+      - name: Upload datasets, provenance and validation results
+        uses: actions/upload-artifact@v4
+        with:
+          name: khalij-public-industrial-data-and-validation
+          path: |
+            data/external/
+            reports/public_validation/
+          retention-days: 30
