@@ -2,14 +2,18 @@ from __future__ import annotations
 
 import hashlib
 import json
+import platform
 import warnings
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import lightgbm
 import numpy as np
 import pandas as pd
+import sklearn
+import xgboost
 from sklearn.ensemble import HistGradientBoostingRegressor
 from lightgbm import LGBMRegressor
 from xgboost import XGBRegressor
@@ -413,6 +417,15 @@ def run() -> None:
     plt.close()
 
     summary = {
+        "environment": {
+            "python": platform.python_version(),
+            "numpy": np.__version__,
+            "pandas": pd.__version__,
+            "scikit_learn": sklearn.__version__,
+            "lightgbm": lightgbm.__version__,
+            "xgboost": xgboost.__version__,
+            "matplotlib": matplotlib.__version__,
+        },
         "data_quality": quality,
         "selected_models": selected_models,
         "test_metrics": all_rows,
