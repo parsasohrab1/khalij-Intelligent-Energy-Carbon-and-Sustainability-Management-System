@@ -1,34 +1,32 @@
 # Real industrial datasets for Khalij iEMS
 
-This acquisition track adds public, provenance-preserving datasets that complement the UCI steel time series.
+This acquisition track downloads public, provenance-preserving datasets and profiles them for appropriate Khalij modules.
 
-## Dataset A — UCI steel electricity time series
-- DOI: 10.24432/C52G8C
-- URL: https://archive.ics.uci.edu/dataset/851/steel+industry+energy+consumption
-- 35,040 real 15-minute observations from DAEWOO Steel Co. Ltd., Gwangyang, South Korea.
-- CC BY 4.0.
-- Use: short-horizon electricity forecasting and load-alert model validation.
-- Not a petrochemical dataset. The UCI CO2(tCO2) field is documented in ppm and must not be used as a physical emissions factor.
+## Curated sources
 
-## Dataset B — Facility-level petrochemical CO2 inventory
-- DOI: 10.5281/zenodo.18644356
-- URL: https://zenodo.org/records/18644356
-- Dataset describes plant-level emissions, production, carbon intensities, feedstocks, product categories, processes, technologies and interconnected product chains in China's petrochemical sector.
-- License shown by Zenodo: Apache License 2.0.
-- Use: process/product-level carbon-intensity benchmarking and cross-sectional analytics.
-- Limitation: this is an inventory, not a 15-minute operational historian stream. It cannot train a dynamic process-control or short-term energy forecasting model.
+- **UCI Steel Industry Energy Consumption** — DOI 10.24432/C52G8C; 35,040 real 15-minute observations from a South Korean steel site; CC BY 4.0. Use for generic electricity forecasting, not petrochemical validation. UCI labels CO2(tCO2) in ppm; exclude it from physical emissions accounting.
+- **China petrochemical facility/process CO2 inventory** — DOI 10.5281/zenodo.18644356; facility, product, process, energy, production and carbon-intensity inventory. The downloaded workbook contains PTA and PX records. Use for cross-sectional product/process carbon benchmarks, not temporal forecasting.
+- **Global refinery plant/process-unit decarbonization dataset** — DOI 10.5281/zenodo.14059681; 1,062 refinery process-unit records and supporting scenario tables. Use for refinery process carbon benchmarking and exploratory segmentation.
 
-## Dataset C — Global oil refinery plant/process-unit decarbonization
-- DOI: 10.5281/zenodo.14059681
-- URL: https://zenodo.org/records/14059681
-- Includes plant-level decarbonization pathways, mitigation costs, and process-unit-based carbon emissions data.
-- CC BY 4.0.
-- Use: refinery process-unit carbon benchmarking, scenario analysis and mitigation-cost comparison.
-- Limitation: static/cross-sectional inventory and pathway data, not live unit historian data.
+## Reproduce the acquisition and analysis
 
-## Acquisition and placement
-Run `python research/data_acquisition/download_public_datasets.py --output-dir data/external`.
-The GitHub Actions workflow `public-data-validation.yml` downloads these sources into a temporary runner and publishes a provenance manifest, downloaded data and benchmark outputs as a workflow artifact. Large data binaries are intentionally not committed to Git history; they are stored as versioned run artifacts to preserve repository size and licensing attribution.
+```bash
+pip install -r research/data_acquisition/requirements.txt
+pip install -r research/uci_steel_validation/requirements.txt
+python research/data_acquisition/download_public_datasets.py --output-dir data/external
+python research/data_acquisition/audit_industrial_inventories.py
+python research/data_acquisition/run_inventory_models.py
+python research/uci_steel_validation/run_benchmark.py --output-dir reports/public_validation/uci_steel
+```
 
-## Evidence boundary
-These public datasets improve public-data validation and carbon benchmark coverage. They do not establish TRL 5 for an olefin/PTA deployment. That requires an integrated test in a relevant environment using representative historian data and witnessed operator acceptance.
+The downloader stores raw files under `data/external/`, creates `DATA_MANIFEST.json` with provenance and hashes, and reports any missing selected files. Do not commit raw binaries to Git; GitHub Actions stores them as run artifacts.
+
+## Analysis outputs
+
+- `reports/public_validation/uci_steel/`: test metrics and run metadata.
+- `reports/public_validation/inventory_audit/`: 47-sheet/table audit, PTA/PX distributions, refinery K-means assignments and cluster summaries.
+- `docs/PUBLIC_DATA_VALIDATION_RESULTS_2026-12-27.md`: latest executed results and limitations.
+
+## Model boundaries
+
+UCI validates generic load forecasting only. Petrochemical and refinery inventories are static/cross-sectional; the K-means clusters are descriptive, not causal. PTA/PX carbon-intensity values are reference distributions, not approved site-specific emission factors. None of these public datasets demonstrates savings or establishes TRL 5 for an olefin/PTA plant. That requires an integrated relevant-environment test with representative historian/OPC-UA data and witnessed operator acceptance.

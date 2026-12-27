@@ -74,3 +74,7 @@ htmlcov/
 # Logs
 *.log
 logs/
+
+# Public data downloads and generated validation artifacts
+data/external/
+reports/public_validation/

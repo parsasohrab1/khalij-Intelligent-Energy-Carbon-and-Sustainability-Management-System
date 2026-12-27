@@ -5,6 +5,7 @@ on:
   pull_request:
     paths:
       - "research/**"
+      - "docs/PUBLIC_DATA_VALIDATION_RESULTS_2026-12-27.md"
       - ".github/workflows/public-data-validation.yml"
 
 permissions:
@@ -29,6 +30,10 @@ jobs:
         run: python research/data_acquisition/download_public_datasets.py --output-dir data/external
       - name: Run UCI chronological forecasting benchmark
         run: python research/uci_steel_validation/run_benchmark.py --output-dir reports/public_validation/uci_steel
+      - name: Audit petrochemical and refinery inventory tables
+        run: python research/data_acquisition/audit_industrial_inventories.py
+      - name: Run refinery clustering and PTA/PX carbon benchmark
+        run: python research/data_acquisition/run_inventory_models.py
       - name: Upload datasets, provenance and validation results
         uses: actions/upload-artifact@v4
         with:

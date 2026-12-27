@@ -12,7 +12,6 @@ from sklearn.linear_model import Ridge
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-from ucimlrepo import fetch_ucirepo
 
 DATASET_ID, EXPECTED_ROWS, TARGET = 851, 35_040, "Usage_kWh"
 FORBIDDEN = {"CO2(tCO2)", "Load_Type"}
@@ -23,22 +22,22 @@ def smape(y: np.ndarray, p: np.ndarray) -> float:
     v = np.divide(2 * np.abs(p-y), d, out=np.zeros_like(d, dtype=float), where=d != 0)
     return float(v.mean() * 100)
 
-def load_data():
-    ds = fetch_ucirepo(id=DATASET_ID)
-    f = ds.data.features.copy()
-    if TARGET not in f.columns and ds.data.targets is not None:
-        f[TARGET] = ds.data.targets[TARGET]
+def load_data(data_path: str | None = None):
+    source = Path(data_path) if data_path else Path("data/external/uci_steel_851/Steel_industry_data.csv")
+    if not source.exists():
+        raise FileNotFoundError(f"Downloaded UCI CSV not found: {source}. Run the data acquisition script first.")
+    f = pd.read_csv(source)
     if "date" not in f.columns or TARGET not in f.columns:
         raise ValueError(f"Dataset schema mismatch: {list(f.columns)}")
     f["timestamp"] = pd.to_datetime(f["date"], dayfirst=True, errors="coerce")
     f[TARGET] = pd.to_numeric(f[TARGET], errors="coerce")
     f = f.dropna(subset=["timestamp", TARGET]).sort_values("timestamp")
     f = f.drop_duplicates("timestamp").reset_index(drop=True)
-    if len(f) < EXPECTED_ROWS:
-        raise ValueError(f"Expected at least {EXPECTED_ROWS} rows; got {len(f)}")
+    if len(f) != EXPECTED_ROWS:
+        raise ValueError(f"Expected {EXPECTED_ROWS} clean rows; got {len(f)}")
     if not (f.timestamp.diff().dropna() == pd.Timedelta(minutes=15)).all():
         raise ValueError("Expected strictly 15-minute observations")
-    digest = hashlib.sha256(f[["timestamp", TARGET]].to_csv(index=False).encode()).hexdigest()
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()
     return f, digest
 
 def make_frame(raw: pd.DataFrame, h: int) -> pd.DataFrame:
@@ -54,8 +53,8 @@ def make_frame(raw: pd.DataFrame, h: int) -> pd.DataFrame:
     x["target_timestamp"] = tt
     x["y"] = raw[TARGET].shift(-h)
     x["baseline_persistence"] = raw[TARGET]
-    x["baseline_daily"] = raw[TARGET].shift(96-h) if len(raw) > 96-h else np.nan
-    x["baseline_weekly"] = raw[TARGET].shift(672-h) if len(raw) > 672-h else np.nan
+    x["baseline_daily"] = raw[TARGET].shift(96-h)
+    x["baseline_weekly"] = raw[TARGET].shift(672-h)
     return x.dropna(subset=["y"]).reset_index(drop=True)
 
 def score(y, p, train_y):
@@ -67,13 +66,13 @@ def score(y, p, train_y):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--output-dir", default="research/uci_steel_validation/results")
+    ap.add_argument("--data-path", default=None)
+    ap.add_argument("--output-dir", default="reports/public_validation/uci_steel")
     out = Path(ap.parse_args().output_dir); out.mkdir(parents=True, exist_ok=True)
-    raw, digest = load_data()
+    raw, digest = load_data(ap.parse_args().data_path)
     rows: list[dict[str,Any]] = []; split_meta = {}
     for hname, h in HORIZONS.items():
         d = make_frame(raw,h)
-        # Split on target timestamp, not forecast-origin timestamp.
         times = np.sort(d.target_timestamp.unique())
         cut1, cut2 = times[int(len(times)*.70)], times[int(len(times)*.85)]
         tr = d[d.target_timestamp < cut1]
@@ -103,16 +102,17 @@ def main():
             "train_target_end":str(tr.target_timestamp.max()),"validation_target_start":str(va.target_timestamp.min()),
             "validation_target_end":str(va.target_timestamp.max()),"test_target_start":str(te.target_timestamp.min()),
             "test_target_end":str(te.target_timestamp.max()),"selected_model":best,"validation_mae_kwh":best_mae,"features":cols}
-    pd.DataFrame(rows).to_csv(out/"test_metrics.csv",index=False)
+    result = pd.DataFrame(rows)
+    result.to_csv(out/"test_metrics.csv",index=False)
     meta={"dataset_id":DATASET_ID,"dataset_name":"UCI Steel Industry Energy Consumption","doi":"10.24432/C52G8C",
       "license":"CC BY 4.0","expected_source_rows":EXPECTED_ROWS,"validated_rows":len(raw),
-      "timestamp_target_sha256":digest,"python":platform.python_version(),"pandas":pd.__version__,
+      "source_file_sha256":digest,"python":platform.python_version(),"pandas":pd.__version__,
       "numpy":np.__version__,"scikit_learn":sklearn.__version__,"excluded_columns":sorted(FORBIDDEN),
       "split":"chronological by target timestamp 70/15/15","selection":"validation MAE; refit train+validation; one test evaluation",
       "splits":split_meta,"limitations":["External steel-site data, not olefin/PTA data.",
       "CO2(tCO2) excluded: UCI lists unit ppm; no physical emissions calculation.",
       "No causal savings, site-specific Scope 2 factor, or plant deployment claim."]}
     (out/"run_metadata.json").write_text(json.dumps(meta,indent=2),encoding="utf-8")
-    print(pd.DataFrame(rows).to_string(index=False)); print(f"Artifacts: {out.resolve()}")
+    print(result.to_string(index=False)); print(f"Artifacts: {out.resolve()}")
 
 if __name__ == "__main__": main()
