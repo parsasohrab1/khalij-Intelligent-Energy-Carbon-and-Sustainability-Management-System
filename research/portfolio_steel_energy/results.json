@@ -1,0 +1,139 @@
+{
+  "source": "UCI Steel Industry Energy Consumption 851, DOI 10.24432/C52G8C, CC BY 4.0",
+  "sha256": "9b1cee6f9cb9cd9df2b95814ca90a9a2ff15b7f5f1fba0fae3c643e82072eacc",
+  "raw_15min_rows": 35040,
+  "eligible_hourly_rows": 8591,
+  "split": {
+    "train": "Jan-Aug 2018",
+    "validation": "Sep 2018",
+    "calibration": "Oct 2018",
+    "test": "Nov-Dec 2018",
+    "counts": {
+      "train": 5663,
+      "validation": 720,
+      "calibration": 744,
+      "test": 1464
+    }
+  },
+  "features": [
+    "lag1",
+    "lag2",
+    "lag3",
+    "lag24",
+    "lag48",
+    "lag168",
+    "rolling6",
+    "rolling24",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "weekend"
+  ],
+  "excluded": [
+    "CO2(tCO2)",
+    "Load_Type",
+    "contemporaneous reactive power, power factor and target usage"
+  ],
+  "selected_model_on_validation": "extra_trees",
+  "validation": {
+    "lag1": {
+      "mae_kwh": 34.16334722222222,
+      "rmse_kwh": 77.76964254468305,
+      "bias_kwh": 0.006347222222221537,
+      "wape_percent": 42.49441947414784
+    },
+    "lag24": {
+      "mae_kwh": 47.57123611111111,
+      "rmse_kwh": 92.60068784616739,
+      "bias_kwh": 3.234375,
+      "wape_percent": 59.17195551887704
+    },
+    "lag168": {
+      "mae_kwh": 43.59236111111111,
+      "rmse_kwh": 83.2144407389727,
+      "bias_kwh": 7.088027777777778,
+      "wape_percent": 54.22279224791925
+    },
+    "ridge": {
+      "mae_kwh": 34.70330648684945,
+      "rmse_kwh": 54.50332330660885,
+      "bias_kwh": 0.4113377623216605,
+      "wape_percent": 43.166053179732074
+    },
+    "hist_gradient_boosting": {
+      "mae_kwh": 19.022113439544544,
+      "rmse_kwh": 38.99275308829612,
+      "bias_kwh": 1.4269273018171835,
+      "wape_percent": 23.660845131095186
+    },
+    "extra_trees": {
+      "mae_kwh": 18.76674018514468,
+      "rmse_kwh": 38.705028893413846,
+      "bias_kwh": 3.362656634504821,
+      "wape_percent": 23.34319656685008
+    }
+  },
+  "test": {
+    "lag1": {
+      "mae_kwh": 41.12373633879781,
+      "rmse_kwh": 86.93676680637428,
+      "bias_kwh": 0.0012090163934422998,
+      "wape_percent": 41.33413669402839
+    },
+    "lag24": {
+      "mae_kwh": 54.02763661202185,
+      "rmse_kwh": 100.63106103525872,
+      "bias_kwh": 2.488606557377049,
+      "wape_percent": 54.30405687310385
+    },
+    "lag168": {
+      "mae_kwh": 48.18508196721311,
+      "rmse_kwh": 91.45432373326149,
+      "bias_kwh": 7.605683060109289,
+      "wape_percent": 48.43161011045362
+    },
+    "ridge": {
+      "mae_kwh": 39.35131033603565,
+      "rmse_kwh": 60.759340128300856,
+      "bias_kwh": 2.687764342109658,
+      "wape_percent": 39.55264247194081
+    },
+    "hist_gradient_boosting": {
+      "mae_kwh": 20.598691158590185,
+      "rmse_kwh": 39.93751951902682,
+      "bias_kwh": 2.163153995051373,
+      "wape_percent": 20.704079732754437
+    },
+    "extra_trees": {
+      "mae_kwh": 19.590968460430357,
+      "rmse_kwh": 39.03532995158217,
+      "bias_kwh": 2.454983129235184,
+      "wape_percent": 19.691201247875227
+    }
+  },
+  "selected_vs_weekly_paired_mae_ci_kwh": [
+    -34.70597454646629,
+    -22.824617855141064
+  ],
+  "calibrated_interval": {
+    "nominal": 0.95,
+    "empirical_coverage": 0.9685792349726776,
+    "half_width_kwh": 111.92373908850402,
+    "note": "Temporal dependence and drift; no guaranteed coverage"
+  },
+  "peak_warning": {
+    "threshold_kwh": 321.318,
+    "tp": 51,
+    "fp": 15,
+    "fn": 34,
+    "precision": 0.7727272727272727,
+    "recall": 0.6
+  },
+  "runtime": {
+    "sklearn": "1.8.0",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3"
+  },
+  "limits": "One historic facility/year only. Explicit timestamp sort corrects midnight ordering. No grid carbon intensity, actual control decisions, causal savings, or relevant-environment TRL-5 demonstration."
+}

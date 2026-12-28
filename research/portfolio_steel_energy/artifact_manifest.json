@@ -1,0 +1,24 @@
+{
+  "status": "trained and deserialized in research workspace; not deployed; files not included in Git",
+  "relative_output_directory": "research-data/portfolio-steelmind/model_outputs",
+  "artifacts": [
+    {
+      "file": "extra_trees.joblib",
+      "sha256": "4865d45de979f316494a68b0d7064d4a52eb14477fe28a0dd0bb334c5887c9bf",
+      "bytes": 20933314,
+      "input_features": 13
+    },
+    {
+      "file": "hist_gradient_boosting.joblib",
+      "sha256": "c4cbf1b09a168928f76fa1fbb86346aaa00d9f6139cd091044dfbde620ecce57",
+      "bytes": 346337,
+      "input_features": 13
+    },
+    {
+      "file": "ridge.joblib",
+      "sha256": "1c78bac2efc0466de25b811a2e08c4fb39ffd698c7beda79e1db838d7b42b76a",
+      "bytes": 1978,
+      "input_features": 13
+    }
+  ]
+}
