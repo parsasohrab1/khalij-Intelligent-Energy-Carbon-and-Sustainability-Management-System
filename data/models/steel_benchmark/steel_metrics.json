@@ -1,0 +1,186 @@
+{
+  "data": {
+    "archive_sha256": "d82d28b33780ff1582507fcf08ae764ff648af459d58234370c551e62aadeaef",
+    "csv_sha256": "9b1cee6f9cb9cd9df2b95814ca90a9a2ff15b7f5f1fba0fae3c643e82072eacc",
+    "source": "https://archive.ics.uci.edu/static/public/851/steel+industry+energy+consumption.zip",
+    "rows": 35040,
+    "start": "2018-01-01 00:00:00",
+    "end": "2018-12-31 23:45:00",
+    "interval_minutes": 15,
+    "ordering": "sorted by reported timestamps; original CSV places midnight at end of each date block"
+  },
+  "protocol": {
+    "horizon_minutes": 60,
+    "target": "sum of next 4 measured Usage_kWh values",
+    "features": [
+      "lag_0",
+      "lag_1",
+      "lag_2",
+      "lag_3",
+      "lag_4",
+      "lag_8",
+      "lag_12",
+      "lag_24",
+      "lag_48",
+      "lag_96",
+      "lag_192",
+      "lag_672",
+      "mean_4",
+      "std_4",
+      "mean_16",
+      "std_16",
+      "mean_96",
+      "std_96",
+      "mean_672",
+      "std_672",
+      "day_sin",
+      "day_cos",
+      "dow_0",
+      "dow_1",
+      "dow_2",
+      "dow_3",
+      "dow_4",
+      "dow_5",
+      "dow_6"
+    ],
+    "partitions": {
+      "train": {
+        "n": 16700,
+        "start": "2018-01-08 00:00:00",
+        "end": "2018-06-30 22:45:00"
+      },
+      "selection": {
+        "n": 5948,
+        "start": "2018-07-01 00:00:00",
+        "end": "2018-08-31 22:45:00"
+      },
+      "calibration": {
+        "n": 5852,
+        "start": "2018-09-01 00:00:00",
+        "end": "2018-10-31 22:45:00"
+      },
+      "test": {
+        "n": 5852,
+        "start": "2018-11-01 00:00:00",
+        "end": "2018-12-31 22:45:00"
+      }
+    },
+    "selection_metric": "validation MAE, then refit same hyperparameters on train+selection",
+    "library_versions": {
+      "sklearn": "1.8.0",
+      "numpy": "2.3.5",
+      "pandas": "2.2.3"
+    }
+  },
+  "selection": {
+    "ridge_1": {
+      "mae_kwh": 36.40937174771754,
+      "rmse_kwh": 56.61465351058667,
+      "wape_pct": 36.040418566332086,
+      "bias_kwh": 1.5470822365543813,
+      "n": 5948
+    },
+    "ridge_100": {
+      "mae_kwh": 36.531406277822164,
+      "rmse_kwh": 56.760759051300035,
+      "wape_pct": 36.161216463505134,
+      "bias_kwh": 1.6130915004609847,
+      "n": 5948
+    },
+    "hgb_15": {
+      "mae_kwh": 19.021500213745078,
+      "rmse_kwh": 34.68083600902419,
+      "wape_pct": 18.828746461573417,
+      "bias_kwh": 2.125920927578938,
+      "n": 5948
+    },
+    "hgb_31": {
+      "mae_kwh": 18.360571455842933,
+      "rmse_kwh": 34.259116797524655,
+      "wape_pct": 18.174515203688216,
+      "bias_kwh": 0.7789274394550727,
+      "n": 5948
+    }
+  },
+  "selected_model": "hgb_31",
+  "test": {
+    "hgb_31": {
+      "mae_kwh": 17.163575472097033,
+      "rmse_kwh": 33.220759435181115,
+      "wape_pct": 17.24141580941211,
+      "bias_kwh": 1.362250369926686,
+      "n": 5852
+    },
+    "persistence": {
+      "mae_kwh": 31.814022556390977,
+      "rmse_kwh": 66.42586062141737,
+      "wape_pct": 31.958305678003075,
+      "bias_kwh": -0.00017429938482595977,
+      "n": 5852
+    },
+    "previous_day": {
+      "mae_kwh": 53.93768626110731,
+      "rmse_kwh": 99.34425055302688,
+      "wape_pct": 54.182304738148126,
+      "bias_kwh": 2.4900375939849626,
+      "n": 5852
+    },
+    "previous_week": {
+      "mae_kwh": 47.994087491455915,
+      "rmse_kwh": 89.85199740972232,
+      "wape_pct": 48.211750528247855,
+      "bias_kwh": 7.613103212576896,
+      "n": 5852
+    }
+  },
+  "intervals": {
+    "pointwise_empirical_90": {
+      "q": 60.00199593249738,
+      "coverage": 0.920369104579631,
+      "mean_width_kwh": 94.38057687319103
+    },
+    "daily_max_residual_90": {
+      "q": 207.66784751213314,
+      "calibration_days": 61,
+      "coverage": 0.9996582365003418,
+      "mean_width_kwh": 292.0164599270817,
+      "all_origins_covered_days_fraction": 0.9672131147540983
+    }
+  },
+  "subgroups": {
+    "weekday": {
+      "mae_kwh": 19.490684640674047,
+      "rmse_kwh": 35.001514216514664,
+      "wape_pct": 15.844974914648951,
+      "bias_kwh": 1.4305835747605986,
+      "n": 4124,
+      "coverage": 0.9073714839961202,
+      "mean_width_kwh": 98.96540996752364
+    },
+    "weekend": {
+      "mae_kwh": 11.609757062831068,
+      "rmse_kwh": 28.52509068865274,
+      "wape_pct": 26.652773923697122,
+      "bias_kwh": 1.1991681148716775,
+      "n": 1728,
+      "coverage": 0.9513888888888888,
+      "mean_width_kwh": 83.43853307629996
+    }
+  },
+  "paired_7day_bootstrap_persistence_improvement_kwh": {
+    "mean": 14.621114074002676,
+    "p2_5": 10.530898385712156,
+    "p97_5": 18.42716468171197,
+    "days": 61,
+    "resamples": 2000
+  },
+  "limitations": [
+    "Single steel site; not validation at olefin/PTA facility.",
+    "Midnight placement in source CSV is ambiguous; uses reported timestamps sorted ascending, not assumed next-day shift.",
+    "No independent plant, real-time OPC-UA integration or operator-approved pilot.",
+    "Intervals are retrospective empirical results with serial dependence, not distribution-free guarantees.",
+    "No measured emissions savings, no direct Scope 1/3 calculation or autonomous control.",
+    "Research only; do not deploy without independent validation."
+  ],
+  "artifact_sha256": "782c02599af4629dd77fde397a7db3b8682f0301399ddc5e168323e91b24dda7"
+}
